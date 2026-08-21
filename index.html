@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLBB Meta Guide</title>
+    
+    <!-- PWA APP BLUEPRINT LINKS -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f131c">
+    <link rel="apple-touch-icon" href="1.jpg">
+
+    <style>
+        /* --- 1. GLOBAL BACKGROUND SETTINGS --- */
+        body { 
+            font-family: sans-serif; 
+            background-color: #0f131c; 
+            background-image: url('1.jpg'); 
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed; 
+            background-repeat: no-repeat;
+            color: #fff; 
+            padding: 15px; 
+            margin: 0; 
+            padding-bottom: 30px; 
+        }
+
+        h1, h2, h3, h4, p, span, div, button, a {
+            text-shadow: 
+                -1px -1px 0 #000,  
+                 1px -1px 0 #000,
+                -1px  1px 0 #000,
+                 1px  1px 0 #000,
+                 0px  3px 6px rgba(0,0,0,0.9);
+            font-weight: bold; 
+        }
+
+        /* --- 2. SIDE NAVIGATION DRAWER --- */
+        .sidenav {
+            height: 100%; width: 0; position: fixed; z-index: 2000; top: 0; left: 0;
+            background-image: url('2.jpg'); 
+            background-size: cover; background-position: center;
+            border-right: 1px solid rgba(255,255,255,0.4);
+            overflow-x: hidden; transition: 0.3s; padding-top: 60px;
+            box-shadow: inset -10px 0 20px rgba(0,0,0,0.5);
+        }
+        .sidenav a { padding: 12px 15px 12px 25px; text-decoration: none; font-size: 1rem; color: #e2e8f0; display: block; transition: 0.2s; }
+        .sidenav a:hover, .sidenav a:active { color: #ffd700; background: rgba(255,215,0,0.2); border-left: 4px solid #ffd700; padding-left: 21px; }
+        .sidenav .close-btn { position: absolute; top: 10px; right: 20px; font-size: 2.5rem; padding: 0; border: none; }
+        .sidenav .close-btn:hover { background: transparent; border-left: none; }
+        .menu-divider { border-bottom: 1px solid rgba(255,255,255,0.4); margin: 10px 20px; }
+
+        /* --- 3. TOP APP BAR --- */
+        .top-app-bar { 
+            display: flex; align-items: center; justify-content: center; position: relative; 
+            margin-bottom: 20px; padding: 15px 10px; border-radius: 8px;
+            background-image: url('3.jpg');
+            background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.6);
+        }
+        .menu-btn { position: absolute; left: 10px; background: transparent; border: none; color: #ffd700; font-size: 1.8rem; cursor: pointer; padding: 0 10px; }
+        h1 { color: #ffd700; text-align: center; font-size: 1.5rem; margin: 0; }
+        
+        .dropdown-btn {
+            padding: 12px 15px 12px 25px; text-decoration: none; font-size: 0.85rem; color: #4da6ff;
+            display: flex; justify-content: space-between; align-items: center; background: none;
+            border: none; width: 100%; text-align: left; cursor: pointer; text-transform: uppercase;
+            letter-spacing: 1px; transition: 0.2s;
+        }
+        .dropdown-btn:hover { color: #ffd700; }
+        .dropdown-btn .chevron { transition: transform 0.3s; font-size: 0.8rem; padding-right: 15px; }
+        .dropdown-btn.active .chevron { transform: rotate(180deg); }
+        .dropdown-container { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background-color: transparent; }
+        .dropdown-container a { padding-left: 40px; font-size: 0.95rem; }
+
+        #menu-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1500; }
+        
+        /* --- BASE BOX STYLES --- */
+        .box { padding: 15px; margin-bottom: 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4); background: transparent; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+        h3 { border-bottom: 1px solid rgba(255, 255, 255, 0.5); padding-bottom: 6px; color: #e2e8f0; margin-top: 0; font-size: 1.1rem; }
+        
+        /* --- SCREEN TOGGLING --- */
+        .app-screen { display: none; }
+        #screen-archive { display: block; }
+
+        /* --- 4. TOURNAMENT ARCHIVE SCREEN --- */
+        #screen-archive .box { background-image: url('4.jpg'); background-size: cover; background-position: center; }
+
+        .match-card {
+            border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 8px; margin-bottom: 18px; padding: 12px; 
+            background-size: cover; background-position: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.7), 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .tournament-tag { font-size: 0.75rem; color: #ffd700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: block; }
+        .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.4); padding-bottom: 8px; }
+        .team-title { font-size: 1.05rem; color: #fff; }
+        .match-score { font-size: 1.1rem; color: #4da6ff; background: transparent; padding: 2px 8px; border-radius: 4px; border: 1px solid #4da6ff; }
+        .view-draft-btn { width: 100%; background: rgba(0,0,0,0.5); color: #ffd700; border: 1px solid #ffd700; padding: 8px; border-radius: 4px; cursor: pointer; margin-top: 8px; }
+        .draft-container { display: none; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.4); padding-top: 10px; }
+        .draft-player-row { border-bottom: 1px solid rgba(255,255,255,0.3); padding: 8px 0; }
+        .draft-player-row:last-child { border-bottom: none; }
+        .player-info { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+        .hero-pick { color: #4da6ff; }
+        .kda-tag { color: #a0aed0; font-size: 0.75rem; }
+        .pro-items-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
+        .pro-item-mini { 
+            padding: 5px; border-radius: 4px; font-size: 0.75rem; text-align: center; color: #e2e8f0; 
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid rgba(255,255,255,0.5); 
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+        }
+        .tweak-btn { width: 100%; background: rgba(0,0,0,0.6); color: #4da6ff; border: 1px solid #4da6ff; padding: 6px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; margin-top: 4px; }
+
+        /* --- 5. LIVE TOURNAMENT & GALLERY --- */
+        #screen-live .box { background-image: url('5.jpg'); background-size: cover; background-position: center; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.5); margin-top: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.6); }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        #screen-gallery .box { background-image: url('6.jpg'); background-size: cover; background-position: center; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; margin-top: 15px; }
+        .gallery-thumbnail { 
+            width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; 
+            border: 1px solid rgba(255,255,255,0.6); cursor: pointer; transition: 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+        }
+        .gallery-thumbnail:active { border-color: #ffd700; transform: scale(0.95); }
+
+        /* --- 6. HERO SELECT WORKSPACE --- */
+        #screen-heroes .box { background-image: url('7.jpg'); background-size: cover; background-position: center; }
+        #role-tabs-container { background-image: url('43.jpg'); background-size: cover; background-position: center; border-radius: 8px; padding: 10px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.4); box-shadow: inset 0 0 10px rgba(0,0,0,0.7); }
+        .role-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .role-btn { flex: 1 1 auto; padding: 8px 4px; background-image: url('44.jpg'); background-size: cover; color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 4px; font-size: 0.85rem; cursor: pointer; transition: 0.2s; text-align: center; box-shadow: inset 0 0 15px rgba(0,0,0,0.7); }
+        .role-btn.active { box-shadow: inset 0 0 15px rgba(77, 166, 255, 0.8); color: #fff; border-color: #4da6ff; }
+        .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 12px; }
+        .hero-square { 
+            aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; text-align: center; 
+            border-radius: 8px; font-size: 0.85rem; cursor: pointer; border: 1px solid rgba(255,255,255,0.5); transition: 0.2s;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.75); 
+        }
+        .hero-square:active { border-color: #ffd700; box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.6); }
+
+        /* --- 7. BUILD CUSTOMIZER --- */
+        #build-header-section { 
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
+            padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.5);
+            background-image: url('8.jpg'); background-size: cover; background-position: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+        }
+        .back-btn { background: rgba(0,0,0,0.5); color: #fff; border: 1px solid rgba(255,255,255,0.6); padding: 8px 12px; border-radius: 4px; cursor: pointer; }
+        .selected-hero-title { color: #ffd700; font-size: 1.3rem; margin: 0; }
+        
+        #build-stats-section { background-image: url('9.jpg'); background-size: cover; background-position: center; }
+        .build-slot { border: 1px solid rgba(255, 255, 255, 0.6); padding: 10px; margin: 6px 0; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.7); }
+        .remove-btn { color: #fff; background: rgba(255, 107, 107, 0.7); border: 1px solid #ff6b6b; font-size: 0.9rem; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
+        .stats-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; background: transparent; }
+        
+        #core-stats { background-image: url('40.jpg'); background-size: cover; background-position: center; border-radius: 8px; padding: 12px; border: 1px solid rgba(255, 215, 0, 0.6); box-shadow: inset 0 0 20px rgba(0,0,0,0.7); }
+        #special-stats { background-image: url('41.jpg'); background-size: cover; background-position: center; border-radius: 8px; padding: 12px; border: 1px solid rgba(255, 215, 0, 0.6); box-shadow: inset 0 0 20px rgba(0,0,0,0.7); }
+        
+        .stats-display h4 { border-bottom: 1px solid rgba(255, 255, 255, 0.5); padding-bottom: 6px; color: #e2e8f0; margin-top: 0; font-size: 1rem; }
+        .stat-line { display: flex; justify-content: space-between; margin: 5px 0; font-size: 0.85rem; }
+
+        #build-shop-section { background-image: url('10.jpg'); background-size: cover; background-position: center; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 10px; background-image: url('45.jpg'); background-size: cover; background-position: center; border-radius: 8px; padding: 10px; border: 1px solid rgba(255,255,255,0.4); box-shadow: inset 0 0 15px rgba(0,0,0,0.7); }
+        .tab-btn { flex: 1; padding: 8px; background-image: url('46.jpg'); background-size: cover; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.5); border-radius: 4px; cursor: pointer; box-shadow: inset 0 0 15px rgba(0,0,0,0.7); }
+        .tab-btn.active { box-shadow: inset 0 0 15px rgba(255, 215, 0, 0.6); color: #fff; border: 1px solid #ffd700; }
+        .tier-tabs { display: flex; gap: 6px; margin-bottom: 15px; padding: 10px; background-image: url('47.jpg'); background-size: cover; background-position: center; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4); box-shadow: inset 0 0 15px rgba(0,0,0,0.7); }
+        .tier-btn { flex: 1; padding: 6px; background-image: url('48.jpg'); background-size: cover; color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 4px; font-size: 0.8rem; cursor: pointer; transition: 0.2s; box-shadow: inset 0 0 15px rgba(0,0,0,0.7); }
+        .tier-btn.active { box-shadow: inset 0 0 15px rgba(77, 166, 255, 0.7); color: #fff; border-color: #4da6ff; }
+        .item-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .item-card { 
+            padding: 10px; border-radius: 6px; text-align: center; cursor: pointer; font-size: 0.9rem; 
+            border: 1px solid rgba(255,255,255,0.5); box-shadow: inset 0 0 20px rgba(0,0,0,0.75); 
+        }
+        .item-card:active { border-color: #ffd700; box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.6); }
+
+        /* --- 8. SAVED BUILDS & COMPARE SCREENS --- */
+        #screen-saved-builds .box { background-image: url('12.jpg'); background-size: cover; background-position: center; }
+        .saved-build-card {
+            background-size: cover; background-position: center; padding: 15px; margin-bottom: 15px;
+            border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); box-shadow: inset 0 0 25px rgba(0,0,0,0.8);
+        }
+        .saved-build-header { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 8px; margin-bottom: 10px; }
+        .saved-actions { display: flex; gap: 8px; margin-top: 12px; }
+        .action-btn { flex: 1; padding: 8px; background: rgba(0,0,0,0.6); border: 1px solid #fff; color: #fff; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
+        .action-btn.compare { border-color: #f1c40f; color: #f1c40f; }
+        .action-btn.delete { border-color: #ff6b6b; color: #ff6b6b; }
+
+        #screen-compare .box { background-image: url('13.jpg'); background-size: cover; background-position: center; }
+        .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .compare-col { background-size: cover; background-position: center; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4); box-shadow: inset 0 0 25px rgba(0,0,0,0.8); }
+        .diff-pos { color: #2ecc71; font-weight: bold; }
+        .diff-neg { color: #e74c3c; font-weight: bold; }
+        .diff-neu { color: #bdc3c7; }
+
+        /* --- 9. ENCYCLOPEDIA SCREEN --- */
+        #screen-encyclopedia .box { background-image: url('11.jpg'); background-size: cover; background-position: center; }
+        .encyclopedia-item { 
+            padding: 15px; margin-bottom: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); 
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.8), 0 4px 6px rgba(0,0,0,0.5); 
+        }
+        .encyclopedia-item h4 { color: #ffd700; margin-top: 0; margin-bottom: 10px; font-size: 1.2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding-bottom: 5px; }
+        .encyclopedia-item .tier-badge { font-size: 0.8rem; background: rgba(0,0,0,0.6); color: #4da6ff; padding: 2px 8px; border-radius: 4px; border: 1px solid #4da6ff; }
+        .encyclopedia-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 10px; font-size: 0.9rem; }
+        .encyclopedia-stats span { color: #a0aed0; }
+        .encyclopedia-passives { 
+            background-image: url('49.jpg'); background-size: cover; background-position: center;
+            border: 1px dashed rgba(77, 166, 255, 0.5); border-radius: 6px; padding: 10px; font-size: 0.85rem; 
+            color: #e2e8f0; line-height: 1.4; box-shadow: inset 0 0 20px rgba(0,0,0,0.85); 
+        }
+        .encyclopedia-passives strong { color: #ff6b6b; font-size: 0.9rem; }
+
+        /* --- 10. LIGHTBOX --- */
+        #image-lightbox {
+            display: none; position: fixed; z-index: 9999; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.92);
+            justify-content: center; align-items: center; cursor: zoom-out;
+            opacity: 0; transition: opacity 0.2s ease-in-out;
+        }
+        #image-lightbox.show { opacity: 1; display: flex; }
+        #image-lightbox img { max-width: 95%; max-height: 95%; border-radius: 8px; box-shadow: 0 0 25px rgba(0,0,0,0.8); object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 25px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; text-shadow: none; }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY & SIDE NAVIGATION DRAWER -->
+    <div id="menu-overlay" onclick="toggleMenu()"></div>
+    <div id="side-menu" class="sidenav">
+        <a href="javascript:void(0)" class="close-btn" onclick="toggleMenu()">&times;</a>
+        
+        <a href="javascript:void(0)" onclick="showArchive(); toggleMenu();">🏆 Tournament Archive</a>
+        <a href="javascript:void(0)" onclick="showLiveTournaments(); toggleMenu();">🔴 Live Tournaments</a>
+        <a href="javascript:void(0)" onclick="showGallery(); toggleMenu();">🖼️ Image Gallery</a>
+        
+        <div class="menu-divider"></div>
+        
+        <button class="dropdown-btn" onclick="toggleDropdown('build-customizer-menu', this)">
+            Build Customizer <span class="chevron">▼</span>
+        </button>
+        <div id="build-customizer-menu" class="dropdown-container">
+            <a href="javascript:void(0)" onclick="loadLane('EXP Lane'); toggleMenu();">⚔️ EXP Lane</a>
+            <a href="javascript:void(0)" onclick="loadLane('Jungle'); toggleMenu();">🌲 Jungle</a>
+            <a href="javascript:void(0)" onclick="loadLane('Mid Lane'); toggleMenu();">🔮 Mid Lane</a>
+            <a href="javascript:void(0)" onclick="loadLane('Gold Lane'); toggleMenu();">💰 Gold Lane</a>
+            <a href="javascript:void(0)" onclick="loadLane('Roam'); toggleMenu();">🛡️ Roam</a>
+            <!-- SAVED BUILDS MENU ITEM -->
+            <a href="javascript:void(0)" onclick="showSavedBuilds(); toggleMenu();" style="color:#f1c40f;">💾 Saved Builds</a>
+        </div>
+
+        <div class="menu-divider"></div>
+        
+        <button class="dropdown-btn" onclick="toggleDropdown('encyclopedia-menu', this)">
+            📖 Item Encyclopedia <span class="chevron">▼</span>
+        </button>
+        <div id="encyclopedia-menu" class="dropdown-container">
+            <a href="javascript:void(0)" onclick="openEncyclopedia('Attack'); toggleMenu();">⚔️ Attack Items</a>
+            <a href="javascript:void(0)" onclick="openEncyclopedia('Magic'); toggleMenu();">🔮 Magic Items</a>
+            <a href="javascript:void(0)" onclick="openEncyclopedia('Defense'); toggleMenu();">🛡️ Defense Items</a>
+            <a href="javascript:void(0)" onclick="openEncyclopedia('Movement'); toggleMenu();">👢 Movement Items</a>
+        </div>
+    </div>
+
+    <!-- TOP APP BAR -->
+    <div class="top-app-bar">
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <h1>MLBB Meta Guide</h1>
+    </div>
+    
+    <!-- SCREEN 1: ARCHIVE -->
+    <div id="screen-archive" class="app-screen">
+        <div class="box">
+            <h3>Major Tournament Archive</h3>
+            <div id="archive-feed-container"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: LIVE -->
+    <div id="screen-live" class="app-screen">
+        <div class="box">
+            <h3>Official MLBB Stream Sync</h3>
+            <div class="video-container">
+                <iframe src="https://www.youtube.com/embed/live_stream?channel=UCQL6fR3y-B2Tmsm1o29N-4g" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: GALLERY -->
+    <div id="screen-gallery" class="app-screen">
+        <div class="box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <h3 style="border:none;">App Gallery</h3>
+                <button onclick="document.getElementById('gallery-upload').click()" style="background: rgba(0,0,0,0.5); border: 1px solid #ffd700; color: #ffd700; padding: 8px 12px; border-radius: 6px; cursor: pointer;">➕ Load Images</button>
+                <input type="file" id="gallery-upload" multiple="multiple" accept="image/*" style="display:none;" onchange="loadMassImages(event)">
+            </div>
+            <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.5); margin-bottom: 15px;"></div>
+            <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+    </div>
+    
+    <!-- SCREEN 4: HERO SELECT -->
+    <div id="screen-heroes" class="app-screen">
+        <div class="box">
+            <h3 id="current-lane-title">Select Lane Below</h3>
+            <div id="role-tabs-container"><div id="role-tabs-inner" class="role-tabs"></div></div>
+            <div id="sections-container"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 5: BUILD CUSTOMIZER -->
+    <div id="screen-build" class="app-screen">
+        <div class="build-header" id="build-header-section">
+            <button class="back-btn" onclick="showHeroScreen()">◀ Back</button>
+            <p class="selected-hero-title" id="display-hero-name">Hero Name</p>
+        </div>
+
+        <div class="box" id="build-stats-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid rgba(255, 255, 255, 0.5); padding-bottom: 6px; margin-bottom:10px;">
+                <h3 style="border:none; margin:0; padding:0;">Your Build (Max 6)</h3>
+                <button onclick="saveCurrentBuild()" style="width:auto; margin:0; padding: 6px 12px; background: rgba(46, 204, 113, 0.6); border: 1px solid #2ecc71; color: #fff;">💾 Save</button>
+            </div>
+            
+            <div id="build-container"></div>
+            
+            <div class="stats-wrapper" id="stats-wrapper">
+                <div class="stats-display" id="core-stats"></div>
+                <div class="stats-display" id="special-stats"></div>
+            </div>
+        </div>
+
+        <div class="box" id="build-shop-section">
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-Attack" onclick="filterCategory('Attack')">Attack</button>
+                <button class="tab-btn" id="tab-Magic" onclick="filterCategory('Magic')">Magic</button>
+                <button class="tab-btn" id="tab-Defense" onclick="filterCategory('Defense')">Defense</button>
+                <button class="tab-btn" id="tab-Movement" onclick="filterCategory('Movement')">Movement</button>
+            </div>
+            <div class="tier-tabs">
+                <button class="tier-btn" id="tier-1" onclick="filterTier(1)">Tier 1</button>
+                <button class="tier-btn active" id="tier-2" onclick="filterTier(2)">Tier 2</button>
+                <button class="tier-btn" id="tier-3" onclick="filterTier(3)">Tier 3</button>
+            </div>
+            <div class="item-list" id="shop-container"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 6: SAVED BUILDS -->
+    <div id="screen-saved-builds" class="app-screen">
+        <div class="box">
+            <h3>My Saved Builds</h3>
+            <p style="font-size: 0.85rem; color: #a0aed0; margin-bottom: 15px;">Locally stored custom theory-crafts.</p>
+            <div id="saved-builds-container"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 7: COMPARE BUILDS -->
+    <div id="screen-compare" class="app-screen">
+        <div class="box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid rgba(255, 255, 255, 0.5); padding-bottom: 6px; margin-bottom:15px;">
+                <h3 style="border:none; margin:0; padding:0;">Pro Matchup Analysis</h3>
+                <button onclick="showSavedBuilds()" style="width:auto; margin:0; padding: 6px 12px; background: rgba(0,0,0,0.5); border: 1px solid #fff;">◀ Back</button>
+            </div>
+            <div id="compare-container" class="compare-grid"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 8: ENCYCLOPEDIA -->
+    <div id="screen-encyclopedia" class="app-screen">
+        <div class="box">
+            <h3 id="encyclopedia-title">Item Encyclopedia</h3>
+            <div id="encyclopedia-container"></div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="image-lightbox" onclick="closeLightbox()"><span class="lightbox-close">&times;</span><img id="lightbox-img" src="" alt="Fullscreen Background"></div>
+
+    <script>
+        // --- LIGHTBOX & GALLERY LOGIC ---
+        document.addEventListener('click', function(e) {
+            const ignoredTags = ['BUTTON', 'A', 'P', 'SPAN', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'I', 'EM', 'IFRAME', 'IMG', 'INPUT'];
+            if (ignoredTags.includes(e.target.tagName)) return;
+            if (e.target.id === 'image-lightbox' || e.target.id === 'lightbox-img') return;
+            let target = e.target;
+            while (target && target !== document) {
+                let bgImage = window.getComputedStyle(target).backgroundImage;
+                if (bgImage && bgImage !== 'none' && bgImage.includes('url(')) {
+                    let match = bgImage.match(/url\(['"]?(.*?)['"]?\)/);
+                    if (match && match[1]) { showLightbox(match[1]); return; }
+                }
+                target = target.parentElement;
+            }
+        });
+        function showLightbox(imgUrl) { document.getElementById('lightbox-img').src = imgUrl; const l = document.getElementById('image-lightbox'); l.style.display = 'flex'; setTimeout(() => { l.classList.add('show'); }, 10); }
+        function closeLightbox() { const l = document.getElementById('image-lightbox'); l.classList.remove('show'); setTimeout(() => { l.style.display = 'none'; }, 200); }
+        
+        const appGalleryImages = Array.from({length: 80}, (_, i) => (i + 1) + '.jpg');
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid'); grid.innerHTML = '';
+            appGalleryImages.forEach(imgSrc => { const img = document.createElement('img'); img.src = imgSrc; img.className = 'gallery-thumbnail'; img.onclick = () => showLightbox(imgSrc); grid.appendChild(img); });
+        }
+        function loadMassImages(event) {
+            const files = event.target.files; const grid = document.getElementById('gallery-grid');
+            for (let i = 0; i < files.length; i++) { const imgUrl = URL.createObjectURL(files[i]); const img = document.createElement('img'); img.src = imgUrl; img.className = 'gallery-thumbnail'; img.onclick = () => showLightbox(imgUrl); grid.insertBefore(img, grid.firstChild); }
+        }
+
+        // --- MENU LOGIC ---
+        function toggleMenu() {
+            const nav = document.getElementById("side-menu"); const overlay = document.getElementById("menu-overlay");
+            if (nav.style.width === "250px") { nav.style.width = "0"; overlay.style.display = "none"; } else { nav.style.width = "250px"; overlay.style.display = "block"; }
+        }
+        function toggleDropdown(containerId, btnElement) {
+            const container = document.getElementById(containerId); btnElement.classList.toggle("active");
+            if (container.style.maxHeight) { container.style.maxHeight = null; } else { container.style.maxHeight = container.scrollHeight + "px"; }
+        }
+        function hideAllScreens() { document.querySelectorAll('.app-screen').forEach(screen => screen.style.display = 'none'); }
+
+        // --- 1. HERO DATABASE ---
+        const heroesData = [
+            { name: "Aldous", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 129, basePow: 0, baseHp: 2718, basePdef: 21, baseMdef: 15 },
+            { name: "Alice", roles: ["Mage", "Tank"], lane: "EXP Lane", baseAtk: 114, basePow: 0, baseHp: 2573, basePdef: 21, baseMdef: 15 },
+            { name: "Argus", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 100, basePow: 0, baseHp: 2628, basePdef: 21, baseMdef: 15 },
+            { name: "Arlott", roles: ["Fighter", "Assassin"], lane: "EXP Lane", baseAtk: 112, basePow: 0, baseHp: 2600, basePdef: 20, baseMdef: 15 },
+            { name: "Benedetta", roles: ["Fighter", "Assassin"], lane: "EXP Lane", baseAtk: 113, basePow: 0, baseHp: 2649, basePdef: 19, baseMdef: 15 },
+            { name: "Chou", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 121, basePow: 0, baseHp: 2698, basePdef: 23, baseMdef: 15 },
+            { name: "Cici", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 112, basePow: 0, baseHp: 2650, basePdef: 18, baseMdef: 15 },
+            { name: "Dyrroth", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 122, basePow: 0, baseHp: 2758, basePdef: 22, baseMdef: 15 },
+            { name: "Edith", roles: ["Tank", "Marksman"], lane: "EXP Lane", baseAtk: 115, basePow: 0, baseHp: 2758, basePdef: 17, baseMdef: 15 },
+            { name: "Esmeralda", roles: ["Mage", "Tank"], lane: "EXP Lane", baseAtk: 114, basePow: 0, baseHp: 2583, basePdef: 21, baseMdef: 15 },
+            { name: "Freya", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 115, basePow: 0, baseHp: 2801, basePdef: 22, baseMdef: 15 },
+            { name: "Gloo", roles: ["Tank"], lane: "EXP Lane", baseAtk: 120, basePow: 0, baseHp: 2819, basePdef: 21, baseMdef: 15 },
+            { name: "Guinevere", roles: ["Fighter", "Mage"], lane: "EXP Lane", baseAtk: 115, basePow: 0, baseHp: 2528, basePdef: 18, baseMdef: 15 },
+            { name: "Lapu-Lapu", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 119, basePow: 0, baseHp: 2628, basePdef: 21, baseMdef: 15 },
+            { name: "Lukas", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 116, basePow: 0, baseHp: 2680, basePdef: 22, baseMdef: 15 },
+            { name: "Masha", roles: ["Fighter", "Tank"], lane: "EXP Lane", baseAtk: 95, basePow: 0, baseHp: 2580, basePdef: 20, baseMdef: 15 },
+            { name: "Minsitthar", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 121, basePow: 0, baseHp: 2698, basePdef: 22, baseMdef: 15 },
+            { name: "Paquito", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 121, basePow: 0, baseHp: 2598, basePdef: 19, baseMdef: 15 },
+            { name: "Phoveus", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 115, basePow: 0, baseHp: 2708, basePdef: 22, baseMdef: 15 },
+            { name: "Ruby", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 114, basePow: 0, baseHp: 2709, basePdef: 23, baseMdef: 15 },
+            { name: "Silvanna", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 115, basePow: 0, baseHp: 2550, basePdef: 22, baseMdef: 15 },
+            { name: "Sora", roles: ["Fighter", "Assassin"], lane: "EXP Lane", baseAtk: 118, basePow: 0, baseHp: 2650, basePdef: 20, baseMdef: 15 },
+            { name: "Sun", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 114, basePow: 0, baseHp: 2758, basePdef: 21, baseMdef: 15 },
+            { name: "Terizla", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 129, basePow: 0, baseHp: 2728, basePdef: 21, baseMdef: 15 },
+            { name: "Thamuz", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 119, basePow: 0, baseHp: 2758, basePdef: 22, baseMdef: 15 },
+            { name: "Uranus", roles: ["Tank"], lane: "EXP Lane", baseAtk: 115, basePow: 0, baseHp: 2629, basePdef: 14, baseMdef: 15 },
+            { name: "X.Borg", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 117, basePow: 0, baseHp: 2518, basePdef: 25, baseMdef: 15 },
+            { name: "Yu Zhong", roles: ["Fighter"], lane: "EXP Lane", baseAtk: 129, basePow: 0, baseHp: 2698, basePdef: 21, baseMdef: 15 },
+            { name: "Zilong", roles: ["Fighter", "Assassin"], lane: "EXP Lane", baseAtk: 115, basePow: 0, baseHp: 2689, basePdef: 21, baseMdef: 15 },
+            { name: "Aamon", roles: ["Assassin"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Alpha", roles: ["Fighter"], lane: "Jungle", baseAtk: 121, basePow: 0, baseHp: 2646, basePdef: 20, baseMdef: 15 },
+            { name: "Alucard", roles: ["Fighter", "Assassin"], lane: "Jungle", baseAtk: 123, basePow: 0, baseHp: 2621, basePdef: 21, baseMdef: 15 },
+            { name: "Aulus", roles: ["Fighter"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2758, basePdef: 21, baseMdef: 15 },
+            { name: "Balmond", roles: ["Fighter"], lane: "Jungle", baseAtk: 119, basePow: 0, baseHp: 2836, basePdef: 25, baseMdef: 15 },
+            { name: "Bane", roles: ["Fighter", "Mage"], lane: "Jungle", baseAtk: 117, basePow: 0, baseHp: 2559, basePdef: 21, baseMdef: 15 },
+            { name: "Barats", roles: ["Tank", "Fighter"], lane: "Jungle", baseAtk: 105, basePow: 0, baseHp: 2759, basePdef: 25, baseMdef: 15 },
+            { name: "Baxia", roles: ["Tank"], lane: "Jungle", baseAtk: 114, basePow: 0, baseHp: 2769, basePdef: 23, baseMdef: 15 },
+            { name: "Fanny", roles: ["Assassin"], lane: "Jungle", baseAtk: 126, basePow: 0, baseHp: 2526, basePdef: 19, baseMdef: 15 },
+            { name: "Fredrinn", roles: ["Tank", "Fighter"], lane: "Jungle", baseAtk: 119, basePow: 0, baseHp: 2809, basePdef: 23, baseMdef: 15 },
+            { name: "Gusion", roles: ["Assassin"], lane: "Jungle", baseAtk: 119, basePow: 0, baseHp: 2600, basePdef: 18, baseMdef: 15 },
+            { name: "Hanzo", roles: ["Assassin"], lane: "Jungle", baseAtk: 118, basePow: 0, baseHp: 2590, basePdef: 17, baseMdef: 15 },
+            { name: "Harley", roles: ["Mage", "Assassin"], lane: "Jungle", baseAtk: 114, basePow: 0, baseHp: 2501, basePdef: 15, baseMdef: 15 },
+            { name: "Hayabusa", roles: ["Assassin"], lane: "Jungle", baseAtk: 117, basePow: 0, baseHp: 2600, basePdef: 17, baseMdef: 15 },
+            { name: "Helcurt", roles: ["Assassin"], lane: "Jungle", baseAtk: 121, basePow: 0, baseHp: 2599, basePdef: 17, baseMdef: 15 },
+            { name: "Hirara", roles: ["Assassin"], lane: "Jungle", baseAtk: 120, basePow: 0, baseHp: 2520, basePdef: 18, baseMdef: 15 },
+            { name: "Jawhead", roles: ["Fighter"], lane: "Jungle", baseAtk: 119, basePow: 0, baseHp: 2658, basePdef: 24, baseMdef: 15 },
+            { name: "Joy", roles: ["Assassin"], lane: "Jungle", baseAtk: 112, basePow: 0, baseHp: 2528, basePdef: 17, baseMdef: 15 },
+            { name: "Julian", roles: ["Fighter", "Assassin"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2558, basePdef: 18, baseMdef: 15 },
+            { name: "Karina", roles: ["Assassin"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2620, basePdef: 20, baseMdef: 15 },
+            { name: "Lancelot", roles: ["Assassin"], lane: "Jungle", baseAtk: 124, basePow: 0, baseHp: 2540, basePdef: 16, baseMdef: 15 },
+            { name: "Leomord", roles: ["Fighter"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2738, basePdef: 21, baseMdef: 15 },
+            { name: "Ling", roles: ["Assassin"], lane: "Jungle", baseAtk: 125, basePow: 0, baseHp: 2520, basePdef: 18, baseMdef: 15 },
+            { name: "Martis", roles: ["Fighter"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2738, basePdef: 21, baseMdef: 15 },
+            { name: "Natalia", roles: ["Assassin"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2589, basePdef: 18, baseMdef: 15 },
+            { name: "Nolan", roles: ["Assassin"], lane: "Jungle", baseAtk: 120, basePow: 0, baseHp: 2550, basePdef: 18, baseMdef: 15 },
+            { name: "Roger", roles: ["Fighter", "Marksman"], lane: "Jungle", baseAtk: 118, basePow: 0, baseHp: 2580, basePdef: 22, baseMdef: 15 },
+            { name: "Saber", roles: ["Assassin"], lane: "Jungle", baseAtk: 118, basePow: 0, baseHp: 2599, basePdef: 20, baseMdef: 15 },
+            { name: "Suyou", roles: ["Assassin", "Fighter"], lane: "Jungle", baseAtk: 122, basePow: 0, baseHp: 2610, basePdef: 20, baseMdef: 15 },
+            { name: "Yi Sun-shin", roles: ["Assassin", "Marksman"], lane: "Jungle", baseAtk: 110, basePow: 0, baseHp: 2520, basePdef: 16, baseMdef: 15 },
+            { name: "Yin", roles: ["Fighter", "Assassin"], lane: "Jungle", baseAtk: 115, basePow: 0, baseHp: 2558, basePdef: 21, baseMdef: 15 },
+            { name: "Akai", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2769, basePdef: 24, baseMdef: 15 },
+            { name: "Angela", roles: ["Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2421, basePdef: 15, baseMdef: 15 },
+            { name: "Atlas", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 112, basePow: 0, baseHp: 2819, basePdef: 23, baseMdef: 15 },
+            { name: "Badang", roles: ["Fighter"], lane: "Roam", baseAtk: 119, basePow: 0, baseHp: 2708, basePdef: 23, baseMdef: 15 },
+            { name: "Belerick", roles: ["Tank"], lane: "Roam", baseAtk: 114, basePow: 0, baseHp: 2819, basePdef: 15, baseMdef: 15 },
+            { name: "Carmilla", roles: ["Support", "Tank"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2528, basePdef: 20, baseMdef: 15 },
+            { name: "Chip", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2750, basePdef: 20, baseMdef: 15 },
+            { name: "Diggie", roles: ["Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2468, basePdef: 16, baseMdef: 15 },
+            { name: "Estes", roles: ["Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2421, basePdef: 15, baseMdef: 15 },
+            { name: "Faramis", roles: ["Support", "Mage"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2543, basePdef: 15, baseMdef: 15 },
+            { name: "Floryn", roles: ["Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Franco", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 116, basePow: 0, baseHp: 2709, basePdef: 25, baseMdef: 15 },
+            { name: "Gatotkaca", roles: ["Tank", "Fighter"], lane: "Roam", baseAtk: 114, basePow: 0, baseHp: 2739, basePdef: 20, baseMdef: 15 },
+            { name: "Grock", roles: ["Tank"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2819, basePdef: 21, baseMdef: 15 },
+            { name: "Hilda", roles: ["Fighter", "Tank"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2789, basePdef: 24, baseMdef: 15 },
+            { name: "Hylos", roles: ["Tank"], lane: "Roam", baseAtk: 114, basePow: 0, baseHp: 3109, basePdef: 17, baseMdef: 15 },
+            { name: "Johnson", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 112, basePow: 0, baseHp: 2809, basePdef: 27, baseMdef: 15 },
+            { name: "Kaja", roles: ["Fighter", "Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2609, basePdef: 16, baseMdef: 15 },
+            { name: "Kalea", roles: ["Support", "Fighter"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2600, basePdef: 20, baseMdef: 15 },
+            { name: "Khaleed", roles: ["Fighter", "Tank"], lane: "Roam", baseAtk: 119, basePow: 0, baseHp: 2738, basePdef: 23, baseMdef: 15 },
+            { name: "Khufra", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 114, basePow: 0, baseHp: 2789, basePdef: 19, baseMdef: 15 },
+            { name: "Lolita", roles: ["Support", "Tank"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2579, basePdef: 27, baseMdef: 15 },
+            { name: "Marcel", roles: ["Support"], lane: "Roam", baseAtk: 110, basePow: 0, baseHp: 2500, basePdef: 20, baseMdef: 15 },
+            { name: "Mathilda", roles: ["Support", "Assassin"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2651, basePdef: 15, baseMdef: 15 },
+            { name: "Minotaur", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2859, basePdef: 18, baseMdef: 15 },
+            { name: "Rafaela", roles: ["Support"], lane: "Roam", baseAtk: 115, basePow: 0, baseHp: 2441, basePdef: 15, baseMdef: 15 },
+            { name: "Tigreal", roles: ["Tank", "Support"], lane: "Roam", baseAtk: 112, basePow: 0, baseHp: 2890, basePdef: 25, baseMdef: 15 },
+            { name: "Aurora", roles: ["Mage"], lane: "Mid Lane", baseAtk: 110, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Cecilion", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Chang'e", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Cyclops", roles: ["Mage"], lane: "Mid Lane", baseAtk: 112, basePow: 0, baseHp: 2480, basePdef: 15, baseMdef: 15 },
+            { name: "Eudora", roles: ["Mage"], lane: "Mid Lane", baseAtk: 112, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Gord", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Harith", roles: ["Mage"], lane: "Mid Lane", baseAtk: 114, basePow: 0, baseHp: 2501, basePdef: 15, baseMdef: 15 },
+            { name: "Kadita", roles: ["Mage", "Assassin"], lane: "Mid Lane", baseAtk: 114, basePow: 0, baseHp: 2501, basePdef: 15, baseMdef: 15 },
+            { name: "Kagura", roles: ["Mage"], lane: "Mid Lane", baseAtk: 110, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Lunox", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Luo Yi", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Lylia", roles: ["Mage"], lane: "Mid Lane", baseAtk: 116, basePow: 0, baseHp: 2501, basePdef: 15, baseMdef: 15 },
+            { name: "Nana", roles: ["Mage", "Support"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2501, basePdef: 17, baseMdef: 15 },
+            { name: "Novaria", roles: ["Mage"], lane: "Mid Lane", baseAtk: 110, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Odette", roles: ["Mage"], lane: "Mid Lane", baseAtk: 105, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Pharsa", roles: ["Mage"], lane: "Mid Lane", baseAtk: 109, basePow: 0, baseHp: 2421, basePdef: 15, baseMdef: 15 },
+            { name: "Selena", roles: ["Assassin", "Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Vale", roles: ["Mage"], lane: "Mid Lane", baseAtk: 110, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Valentina", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Valir", roles: ["Mage"], lane: "Mid Lane", baseAtk: 110, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Vexana", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Xavier", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Yve", roles: ["Mage"], lane: "Mid Lane", baseAtk: 110, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Zetian", roles: ["Mage"], lane: "Mid Lane", baseAtk: 105, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Zhask", roles: ["Mage"], lane: "Mid Lane", baseAtk: 115, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Zhuxin", roles: ["Mage"], lane: "Mid Lane", baseAtk: 112, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Beatrix", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 105, basePow: 0, baseHp: 2550, basePdef: 15, baseMdef: 15 },
+            { name: "Brody", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2490, basePdef: 15, baseMdef: 15 },
+            { name: "Bruno", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2522, basePdef: 15, baseMdef: 15 },
+            { name: "Claude", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 97, basePow: 0, baseHp: 2370, basePdef: 14, baseMdef: 15 },
+            { name: "Clint", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2530, basePdef: 15, baseMdef: 15 },
+            { name: "Granger", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Hanabi", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 105, basePow: 0, baseHp: 2510, basePdef: 15, baseMdef: 15 },
+            { name: "Irithel", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 118, basePow: 0, baseHp: 2540, basePdef: 15, baseMdef: 15 },
+            { name: "Ixia", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 112, basePow: 0, baseHp: 2480, basePdef: 15, baseMdef: 15 },
+            { name: "Karrie", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 112, basePow: 0, baseHp: 2578, basePdef: 15, baseMdef: 15 },
+            { name: "Kimmy", roles: ["Marksman", "Mage"], lane: "Gold Lane", baseAtk: 104, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Layla", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 130, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Lesley", roles: ["Marksman", "Assassin"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2490, basePdef: 15, baseMdef: 15 },
+            { name: "Melissa", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 110, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Miya", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2524, basePdef: 15, baseMdef: 15 },
+            { name: "Moskov", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 125, basePow: 0, baseHp: 2455, basePdef: 15, baseMdef: 15 },
+            { name: "Natan", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 110, basePow: 0, baseHp: 2530, basePdef: 15, baseMdef: 15 },
+            { name: "Obsidia", roles: ["Marksman", "Assassin"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 },
+            { name: "Popol and Kupa", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2500, basePdef: 15, baseMdef: 15 },
+            { name: "Wanwan", roles: ["Marksman"], lane: "Gold Lane", baseAtk: 115, basePow: 0, baseHp: 2450, basePdef: 15, baseMdef: 15 }
+        ];
+
+        // --- 2. ITEM DATABASE ---
+        const itemsData = [
+            { id: 1, name: "Dagger", cat: "Attack", tier: 1, atk: 15 },
+            { id: 2, name: "Vampire Mallet", cat: "Attack", tier: 1, atk: 8, lifesteal: 8 }, 
+            { id: 3, name: "Javelin", cat: "Attack", tier: 1, crit: 8 }, 
+            { id: 4, name: "Knife", cat: "Attack", tier: 1, aspd: 10 }, 
+            { id: 5, name: "Iron Hunting Bow", cat: "Attack", tier: 2, atk: 10, cdr: 5 }, 
+            { id: 6, name: "Regular Spear", cat: "Attack", tier: 2, atk: 20, aspd: 10 }, 
+            { id: 7, name: "Legion Sword", cat: "Attack", tier: 2, atk: 60 },
+            { id: 8, name: "Ogre Tomahawk", cat: "Attack", tier: 2, atk: 30, hp: 230 },
+            { id: 9, name: "Rogue Meteor", cat: "Attack", tier: 2, aspd: 15, crit: 10 }, 
+            { id: 10, name: "Swift Crossbow", cat: "Attack", tier: 2, aspd: 20 }, 
+            { id: 11, name: "Fury Hammer", cat: "Attack", tier: 2, atk: 35, ppen: 12 }, 
+            { id: 12, name: "Magic Blade", cat: "Attack", tier: 2, atk: 24, mdef: 24, passives: ["Lifeline (Shield at low HP)"] },
+            { id: 13, name: "Expert Gloves", cat: "Attack", tier: 2, atk: 30, pow: 30, passives: ["Adaptive Attack"] }, 
+            { id: 101, name: "Sea Halberd", cat: "Attack", tier: 3, atk: 80, aspd: 25, passives: ["Life Drain (Reduces target Healing/Shields)", "Punish (+8% Dmg against high bonus HP targets)"] },
+            { id: 102, name: "Rose Gold Meteor", cat: "Attack", tier: 3, atk: 60, mdef: 30, lifesteal: 5, passives: ["Lifeline (Grants Shield & MS at low HP)"] },
+            { id: 103, name: "Hunter Strike", cat: "Attack", tier: 3, atk: 80, cdr: 10, ppen: 15, passives: ["Retribution (Hitting 5x grants +50% MS)"] },
+            { id: 104, name: "Blade of Despair", cat: "Attack", tier: 3, atk: 160, ms: 5, passives: ["Despair (+25% Atk against low HP targets)"] },
+            { id: 105, name: "Blade of the Heptaseas", cat: "Attack", tier: 3, atk: 70, hp: 250, ppen: 15, passives: ["Ambush (Next basic attack deals bonus dmg & slows after taking no dmg)"] },
+            { id: 106, name: "Windtalker", cat: "Attack", tier: 3, aspd: 40, ms: 20, crit: 10, passives: ["Typhoon (Basic attacks hit up to 3 units with Magic Dmg)", "Activate (Typhoon grants MS)"] },
+            { id: 107, name: "Endless Battle", cat: "Attack", tier: 3, atk: 65, hp: 250, cdr: 10, lifesteal: 8, ms: 5, mana: 250, passives: ["Divine Justice (True Dmg after using skill)", "Chase Fate (+10% MS when Divine Justice triggers)"] },
+            { id: 108, name: "Berserker's Fury", cat: "Attack", tier: 3, atk: 65, crit: 25, passives: ["+40% Crit Damage", "Doom (Crits grant +5% Physical Atk)"] },
+            { id: 109, name: "Haas' Claws", cat: "Attack", tier: 3, atk: 30, aspd: 20, crit: 20, lifesteal: 20, passives: ["Frenzy (Crits grant +20% ASPD)"] },
+            { id: 110, name: "Malefic Roar", cat: "Attack", tier: 3, atk: 60, ppenPerc: 20, passives: ["Armor Buster (Extra PEN based on enemy PDef)"] },
+            { id: 111, name: "Corrosion Scythe", cat: "Attack", tier: 3, atk: 30, ms: 5, aspd: 35, passives: ["Corrosive (Basic attacks slow target)", "Impulse (Basic attacks grant ASPD)"] },
+            { id: 112, name: "Demon Hunter Sword", cat: "Attack", tier: 3, atk: 35, aspd: 25, passives: ["Devour (Basic attacks deal 9% target current HP as bonus dmg, grants 3% Lifesteal)"] },
+            { id: 113, name: "Golden Staff", cat: "Attack", tier: 3, atk: 15, aspd: 15, passives: ["Swift (Converts Crit to ASPD)", "Endless Strike (Every 3rd basic attack triggers attack effects twice)"] },
+            { id: 114, name: "Wind of Nature", cat: "Attack", tier: 3, atk: 30, aspd: 20, lifesteal: 10, passives: ["Active: Wind Chant (Immunity to Physical Dmg for 2s)"] },
+            { id: 115, name: "Great Dragon Spear", cat: "Attack", tier: 3, atk: 70, cdr: 10, crit: 20, passives: ["Supreme Warrior (Using Ultimate grants MS)"] },
+            { id: 116, name: "War Axe", cat: "Attack", tier: 3, atk: 25, hp: 400, cdr: 10, spellvamp: 12, passives: ["Fighting Spirit (Dealing dmg grants Atk and PEN, at max stacks deals True Dmg)"] },
+            { id: 117, name: "Sky Piercer", cat: "Attack", tier: 3, atk: 60, ms: 20, passives: ["Lethality (Executes enemies below 6% HP, threshold scales with kills)"] },
+            { id: 118, name: "Malefic Gun", cat: "Attack", tier: 3, atk: 45, aspd: 25, lifesteal: 15, passives: ["Malefic Energy (Skill hits increase basic attack range)", "Zeal (Basic attacks grant MS)"] },
+            { id: 201, name: "Mystery Codex", cat: "Magic", tier: 1, pow: 15 },
+            { id: 202, name: "Magic Wand", cat: "Magic", tier: 1, pow: 45 },
+            { id: 203, name: "Magic Necklace", cat: "Magic", tier: 1, passives: ["+2 Mana Regen"] },
+            { id: 204, name: "Book of Sages", cat: "Magic", tier: 1, cdr: 5 },
+            { id: 205, name: "Tome of Evil", cat: "Magic", tier: 2, pow: 35 },
+            { id: 206, name: "Elegant Gem", cat: "Magic", tier: 2, hp: 300, mana: 380, passives: ["Gift (Restores HP/Mana on level up)"] },
+            { id: 207, name: "Exotic Veil", cat: "Magic", tier: 2, pow: 30, ms: 5 },
+            { id: 208, name: "Azure Blade", cat: "Magic", tier: 2, mana: 600, passives: ["Judgment (True Dmg after skill)"] },
+            { id: 209, name: "Genius Wand", cat: "Magic", tier: 3, pow: 75, ms: 5, mpen: 10, passives: ["Magic (Dealing dmg reduces enemy MDef)"] },
+            { id: 210, name: "Lightning Truncheon", cat: "Magic", tier: 3, pow: 75, mana: 400, cdr: 10, passives: ["Resonate (Next skill deals bonus Magic Dmg scaling with Mana)"] },
+            { id: 211, name: "Fleeting Time", cat: "Magic", tier: 3, pow: 30, hp: 600, cdr: 15, passives: ["Timestream (Kills/Assists reduce Ultimate cooldown)"] },
+            { id: 212, name: "Blood Wings", cat: "Magic", tier: 3, pow: 175, passives: ["Guard (Grants large Shield & MS when intact)"] },
+            { id: 213, name: "Clock of Destiny", cat: "Magic", tier: 3, pow: 45, hp: 400, mana: 800, passives: ["Time (Gains max HP and Pow over time)", "Reincarnate (Bonus Pow when Time maxes out)"] },
+            { id: 214, name: "Starlium Scythe", cat: "Magic", tier: 3, pow: 70, cdr: 10, spellvamp: 8, passives: ["Crisis (Next basic attack deals True Dmg after skill)", "+6 Mana Regen"] },
+            { id: 215, name: "Glowing Wand", cat: "Magic", tier: 3, pow: 75, hp: 400, ms: 5, passives: ["Scorch (Skills burn target for max HP % dmg)", "Lifebane (Reduces target Healing/Shields)"] },
+            { id: 216, name: "Ice Queen Wand", cat: "Magic", tier: 3, pow: 75, hp: 300, spellvamp: 10, ms: 7, passives: ["Ice Bound (Skills slow target)"] },
+            { id: 217, name: "Concentrated Energy", cat: "Magic", tier: 3, pow: 70, hp: 400, spellvamp: 20, passives: ["Magic Blood (Magic Dmg grants Pow and restores HP)"] },
+            { id: 218, name: "Holy Crystal", cat: "Magic", tier: 3, pow: 100, passives: ["Mystery (Increases Total Magic Power by 21%-35%)"] },
+            { id: 219, name: "Divine Glaive", cat: "Magic", tier: 3, pow: 65, mpenPerc: 40, passives: ["Spellbreaker (Extra MPEN based on enemy MDef)"] },
+            { id: 220, name: "Necklace of Durance", cat: "Magic", tier: 3, pow: 60, hp: 300, cdr: 5, passives: ["Life Drain (Reduces target Healing/Shields)"] },
+            { id: 221, name: "Feather of Heaven", cat: "Magic", tier: 3, pow: 55, aspd: 20, cdr: 5, lifesteal: 10, passives: ["Affliction (Basic attacks deal bonus Magic Dmg)"] },
+            { id: 222, name: "Enchanted Talisman", cat: "Magic", tier: 3, pow: 50, hp: 250, cdr: 20, passives: ["Spring (Restores Mana every 10s)", "Magic Mastery (+5% Max CDR)"] },
+            { id: 223, name: "Winter Crown", cat: "Magic", tier: 3, pow: 45, hp: 400, pdef: 40, cdr: 5, passives: ["Active: Frozen (Immune to all dmg/debuffs but cannot move/attack)"] },
+            { id: 224, name: "Wishing Lantern", cat: "Magic", tier: 3, pow: 50, hp: 400, cdr: 10, passives: ["Butterfly Goddess (Dealing magic dmg unleashes a butterfly for current HP % dmg)"] },
+            { id: 301, name: "Vitality Crystal", cat: "Defense", tier: 1, hp: 230 },
+            { id: 302, name: "Leather Jerkin", cat: "Defense", tier: 1, pdef: 18 },
+            { id: 303, name: "Magic Resist Cloak", cat: "Defense", tier: 1, mdef: 18 },
+            { id: 304, name: "Ares Belt", cat: "Defense", tier: 2, hp: 770 },
+            { id: 305, name: "Hero's Ring", cat: "Defense", tier: 2, hp: 300, cdr: 5 },
+            { id: 306, name: "Silence Robe", cat: "Defense", tier: 2, mdef: 30 },
+            { id: 307, name: "Dreadnaught Armor", cat: "Defense", tier: 2, pdef: 40, passives: ["Deter (Taking skill dmg reduces attacker's Physical Atk)"] },
+            { id: 308, name: "Steel Legplates", cat: "Defense", tier: 2, pdef: 45 },
+            { id: 309, name: "Black Ice Shield", cat: "Defense", tier: 2, pdef: 22, mana: 400 },
+            { id: 310, name: "Radiant Armor", cat: "Defense", tier: 3, hp: 950, mdef: 52, passives: ["Holy Blessing (Taking Magic Dmg increases Magic Dmg Reduction)", "+12 HP Regen"] },
+            { id: 311, name: "Athena's Shield", cat: "Defense", tier: 3, hp: 900, mdef: 62, passives: ["Shield (Taking Magic Dmg grants 25% Magic Dmg Reduction)", "+2 HP Regen"] },
+            { id: 312, name: "Oracle", cat: "Defense", tier: 3, hp: 850, mdef: 42, pdef: 42, cdr: 10, passives: ["Bless (Increases Shield & HP Regen received)"] },
+            { id: 313, name: "Antique Cuirass", cat: "Defense", tier: 3, hp: 920, pdef: 54, passives: ["Deter (Taking skill dmg reduces attacker's Physical Atk)", "+4 HP Regen"] },
+            { id: 314, name: "Brute Force Breastplate", cat: "Defense", tier: 3, hp: 600, pdef: 30, cdr: 10, passives: ["Brute Force (Casting skills/attacking grants MS and Atk/Pow)"] },
+            { id: 315, name: "Immortality", cat: "Defense", tier: 3, hp: 800, pdef: 40, passives: ["Immortal (Resurrect upon death with Shield)"] },
+            { id: 316, name: "Dominance Ice", cat: "Defense", tier: 3, mana: 500, pdef: 70, ms: 5, passives: ["Lifebane (Reduces target Healing/Shields)", "Arctic Cold (Reduces nearby enemy ASPD)"] },
+            { id: 317, name: "Blade Armor", cat: "Defense", tier: 3, pdef: 90, passives: ["+20% Crit Dmg Reduction", "Bladed Armor (Reflects Physical Dmg to attacker & slows)"] },
+            { id: 318, name: "Thunder Belt", cat: "Defense", tier: 3, hp: 800, pdef: 15, mdef: 15, ms: 20, passives: ["Thunderbolt (Basic attacks after skills deal True Dmg & permanently stack defenses)"] },
+            { id: 319, name: "Cursed Helmet", cat: "Defense", tier: 3, hp: 1200, mdef: 25, passives: ["Burning Soul (Deals continuous Magic Dmg to nearby enemies)"] },
+            { id: 320, name: "Guardian Helmet", cat: "Defense", tier: 3, hp: 1550, passives: ["Recovery (Regenerates high % Max HP when out of combat)", "+20 HP Regen"] },
+            { id: 321, name: "Twilight Armor", cat: "Defense", tier: 3, hp: 1200, pdef: 20, passives: ["Twilight (Blocks single-hit burst damage exceeding a threshold)"] },
+            { id: 322, name: "Queen's Wings", cat: "Defense", tier: 3, hp: 900, cdr: 10, spellvamp: 5, passives: ["Demonize (At low HP, grants Dmg Reduction and huge Spell Vamp)"] },
+            { id: 401, name: "Boots", cat: "Movement", tier: 1, ms: 20 },
+            { id: 402, name: "Warrior Boots", cat: "Movement", tier: 2, ms: 40, pdef: 22, passives: ["Valor (Taking Basic Attacks increases Physical Def)"] },
+            { id: 403, name: "Tough Boots", cat: "Movement", tier: 2, ms: 40, mdef: 22, passives: ["Fortitude (Reduces CC duration by 30%)"] },
+            { id: 404, name: "Magic Shoes", cat: "Movement", tier: 2, ms: 40, cdr: 10 },
+            { id: 405, name: "Arcane Boots", cat: "Movement", tier: 2, ms: 40, mpen: 10 },
+            { id: 406, name: "Swift Boots", cat: "Movement", tier: 2, ms: 40, aspd: 15 },
+            { id: 407, name: "Rapid Boots", cat: "Movement", tier: 2, ms: 65, passives: ["Side Effect (Dealing/taking damage reduces MS by 25)"] },
+            { id: 408, name: "Demon Shoes", cat: "Movement", tier: 2, ms: 40, passives: ["Mysticism (Kills/minions restore Mana)", "+10 Mana Regen"] }
+        ];
+
+        // --- STATE & DATA ---
+        let currentBuild = [];
+        let currentCategory = "Attack";
+        let currentTier = 3;
+        let currentHero = null;
+        let currentLaneName = 'EXP Lane';
+        let liveDatabase = [];
+        let savedBuilds = JSON.parse(localStorage.getItem('mlbb_saved_builds')) || [];
+
+        const fallbackData = [{
+            id: 1, tournament: "MSC 2026", teamA: "Team Spirit", teamB: "Yangon", score: "4 - 3", winner: "Team Spirit",
+            draft: [
+                { player: "Kid Bomba", team: "Team Spirit", hero: "Terizla", kda: "5 / 1 / 8", items: ["Tough Boots", "Antique Cuirass", "Athena's Shield", "Dominance Ice", "Blade Armor", "Immortality"] },
+                { player: "SunsetLover", team: "Team Spirit", hero: "Nolan", kda: "6 / 2 / 5", items: ["Tough Boots", "Hunter Strike", "Blade of the Heptaseas", "Malefic Roar", "Blade of Despair", "Rose Gold Meteor"] }
+            ]
+        }];
+
+        async function fetchMatchArchive() {
+            try {
+                const response = await fetch('https://raw.githubusercontent.com/Animon20/mlbb-live-database/main/live_builds.json');
+                if(!response.ok) throw new Error("Fetch failed");
+                liveDatabase = await response.json();
+                renderArchive(liveDatabase);
+            } catch (error) {
+                liveDatabase = fallbackData;
+                renderArchive(liveDatabase); 
+            }
+        }
+
+        // --- NAVIGATION FUNCTIONS ---
+        function showArchive() { hideAllScreens(); document.getElementById('screen-archive').style.display = 'block'; fetchMatchArchive(); }
+        function showLiveTournaments() { hideAllScreens(); document.getElementById('screen-live').style.display = 'block'; }
+        function showGallery() { hideAllScreens(); document.getElementById('screen-gallery').style.display = 'block'; renderGallery(); }
+        function showHeroScreen() { hideAllScreens(); document.getElementById('screen-heroes').style.display = 'block'; }
+        
+        function loadLane(laneName) {
+            currentLaneName = laneName; hideAllScreens(); document.getElementById('screen-heroes').style.display = 'block';
+            document.getElementById('current-lane-title').innerText = laneName.toUpperCase() + " HEROES";
+            const laneHeroes = heroesData.filter(h => h.lane === laneName);
+            const uniqueRoles = [...new Set(laneHeroes.reduce((acc, hero) => acc.concat(hero.roles), []))].sort();
+            const tabsContainer = document.getElementById('role-tabs-inner'); tabsContainer.innerHTML = '';
+            uniqueRoles.forEach(role => {
+                const btn = document.createElement('button'); btn.className = 'role-btn'; btn.id = 'role-btn-' + role; btn.innerText = role; btn.onclick = () => filterHeroRole(role); tabsContainer.appendChild(btn);
+            });
+            if(uniqueRoles.length > 0) filterHeroRole(uniqueRoles[0]);
+        }
+
+        function filterHeroRole(role) {
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active')); document.getElementById('role-btn-' + role).classList.add('active');
+            const sectionsContainer = document.getElementById('sections-container'); sectionsContainer.innerHTML = '';
+            const grid = document.createElement('div'); grid.className = 'hero-grid';
+            heroesData.filter(h => h.lane === currentLaneName && h.roles.includes(role)).forEach((hero, index) => {
+                const square = document.createElement('div'); square.className = 'hero-square'; 
+                square.style.backgroundImage = `url('${(index % 80) + 1}.jpg')`; square.style.backgroundSize = 'cover'; square.style.backgroundPosition = 'center';
+                square.innerText = hero.name; square.onclick = () => showBuildScreen(hero); grid.appendChild(square);
+            });
+            sectionsContainer.appendChild(grid);
+        }
+
+        function showBuildScreen(hero) {
+            currentHero = hero; hideAllScreens(); document.getElementById('screen-build').style.display = 'block';
+            document.getElementById('display-hero-name').innerText = hero.name; updateUI();
+        }
+
+        // --- CORE LOGIC (Archive & Shop) ---
+        function renderArchive(matches) {
+            const container = document.getElementById('archive-feed-container'); container.innerHTML = '';
+            matches.forEach((m, index) => {
+                const card = document.createElement('div'); card.className = 'match-card'; card.style.backgroundImage = `url('${12 + index}.jpg')`;
+                let draftRows = m.draft.map(d => {
+                    let itemsHtml = d.items.map((i, idx) => `<div class="pro-item-mini" style="background-image: url('${34 + idx}.jpg'); background-size: cover; background-position: center;">${i}</div>`).join('');
+                    return `<div class="draft-player-row"><div class="player-info"><span><strong>${d.player}</strong> [${d.team}]</span> <span class="hero-pick">${d.hero}</span></div><div class="kda-tag">KDA: ${d.kda}</div><div class="pro-items-row">${itemsHtml}</div><button class="tweak-btn" onclick="injectProBuild('${d.hero}', ${JSON.stringify(d.items).replace(/"/g, '&quot;')})">Tweak This Build ➔</button></div>`;
+                }).join('');
+                card.innerHTML = `<span class="tournament-tag">${m.tournament}</span><div class="match-header"><span class="team-title">${m.teamA} vs ${m.teamB}</span><span class="match-score">${m.score}</span></div><button class="view-draft-btn" onclick="toggleDraft(${m.id})">View 5v5 Draft & Builds ▼</button><div class="draft-container" id="draft-${m.id}" style="background-image: url('${23 + index}.jpg'); background-size: cover; background-position: center; border-radius: 8px; padding: 12px; margin-top: 12px; box-shadow: inset 0 0 25px rgba(0,0,0,0.85);">${draftRows}</div>`;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleDraft(matchId) { const draftDiv = document.getElementById(`draft-${matchId}`); draftDiv.style.display = draftDiv.style.display === "block" ? "none" : "block"; }
+
+        function injectProBuild(heroName, itemNamesArray) {
+            const foundHero = heroesData.find(h => h.name.toLowerCase() === heroName.toLowerCase()); if(!foundHero) return;
+            currentBuild = []; itemNamesArray.forEach(itemName => { const dbItem = itemsData.find(i => i.name.toLowerCase() === itemName.toLowerCase()); if(dbItem) currentBuild.push(dbItem); });
+            showBuildScreen(foundHero);
+        }
+
+        function filterCategory(category) {
+            currentCategory = category; document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active')); document.getElementById('tab-' + category).classList.add('active');
+            const tier3Btn = document.getElementById('tier-3');
+            if (category === 'Movement') { tier3Btn.style.display = 'none'; if (currentTier === 3) { filterTier(2); return; } } else { tier3Btn.style.display = ''; } renderShop();
+        }
+
+        function filterTier(tier) { currentTier = tier; document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active')); document.getElementById('tier-' + tier).classList.add('active'); renderShop(); }
+
+        function renderShop() {
+            const shopContainer = document.getElementById('shop-container'); shopContainer.innerHTML = '';
+            const filteredItems = itemsData.filter(item => item.cat === currentCategory && item.tier === currentTier);
+            if (filteredItems.length === 0) { shopContainer.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: #e2e8f0; font-size: 0.9rem;">Items coming soon...</p>'; return; }
+            filteredItems.forEach((item, index) => {
+                const div = document.createElement('div'); div.className = 'item-card'; div.style.backgroundImage = `url('${(index % 80) + 1}.jpg')`; div.style.backgroundSize = 'cover'; div.style.backgroundPosition = 'center';
+                div.innerText = item.name; div.onclick = () => addItem(item); shopContainer.appendChild(div);
+            });
+        }
+
+        function addItem(item) { if (currentBuild.length >= 6) { alert("Build is full! Max 6 items."); return; } currentBuild.push(item); updateUI(); }
+        function removeItem(index) { currentBuild.splice(index, 1); updateUI(); }
+
+        function calculateStats(itemsArray, heroObj) {
+            let stats = { atk: heroObj ? heroObj.baseAtk : 0, pow: 0, hp: heroObj ? heroObj.baseHp : 0, pdef: heroObj ? heroObj.basePdef : 0, mdef: heroObj ? heroObj.baseMdef : 0, aspd: 0, crit: 0, cdr: 0, lifesteal: 0, ppenPerc: 0 };
+            itemsArray.forEach(item => {
+                stats.atk += item.atk || 0; stats.pow += item.pow || 0; stats.hp += item.hp || 0; stats.pdef += item.pdef || 0; stats.mdef += item.mdef || 0; stats.aspd += item.aspd || 0; stats.crit += item.crit || 0; stats.cdr += item.cdr || 0; stats.lifesteal += item.lifesteal || 0; stats.ppenPerc += item.ppenPerc || 0;
+            });
+            return stats;
+        }
+
+        function updateUI() {
+            const buildContainer = document.getElementById('build-container'); buildContainer.innerHTML = '';
+            let stats = calculateStats(currentBuild, currentHero);
+            
+            currentBuild.forEach((item, index) => {
+                const div = document.createElement('div'); div.className = 'build-slot'; div.style.backgroundImage = `url('${34 + index}.jpg')`; div.style.backgroundSize = 'cover'; div.style.backgroundPosition = 'center';
+                div.innerHTML = `<span>${item.name}</span> <button class="remove-btn" onclick="removeItem(${index})">✕</button>`; buildContainer.appendChild(div);
+            });
+
+            document.getElementById('core-stats').innerHTML = `<h4>Core Stats</h4><div class="stat-line"><span>Physical Attack:</span> <span style="color: #ff4d4d;">${stats.atk}</span></div><div class="stat-line"><span>Magic Power:</span> <span style="color: #00ccff;">${stats.pow}</span></div><div class="stat-line"><span>Max HP:</span> <span style="color: #4da6ff;">${stats.hp}</span></div><div class="stat-line"><span>Physical Def:</span> <span style="color: #ffb366;">${stats.pdef}</span></div><div class="stat-line"><span>Magic Def:</span> <span style="color: #ec4dff;">${stats.mdef}</span></div>`;
+            let specialHtml = `<h4>Special Stats</h4>`;
+            if(stats.aspd > 0) specialHtml += `<div class="stat-line"><span>Atk Speed:</span> <span style="color: #fff;">+${stats.aspd}%</span></div>`;
+            if(stats.crit > 0) specialHtml += `<div class="stat-line"><span>Crit Chance:</span> <span style="color: #ffd700;">+${stats.crit}%</span></div>`;
+            if(stats.cdr > 0) specialHtml += `<div class="stat-line"><span>CDR:</span> <span style="color: #e2e8f0;">+${stats.cdr}%</span></div>`;
+            if(stats.lifesteal > 0) specialHtml += `<div class="stat-line"><span>Lifesteal:</span> <span style="color: #ff4d4d;">+${stats.lifesteal}%</span></div>`;
+            if(stats.ppenPerc > 0) specialHtml += `<div class="stat-line"><span>Physical PEN:</span> <span style="color: #ffb366;">+${stats.ppenPerc}%</span></div>`;
+            document.getElementById('special-stats').innerHTML = specialHtml;
+        }
+
+        function openEncyclopedia(category) {
+            hideAllScreens(); document.getElementById('screen-encyclopedia').style.display = 'block'; document.getElementById('encyclopedia-title').innerText = category.toUpperCase() + " ITEMS";
+            const container = document.getElementById('encyclopedia-container'); container.innerHTML = '';
+            const filteredItems = itemsData.filter(i => i.cat === category).sort((a, b) => b.tier - a.tier);
+            filteredItems.forEach((item, index) => {
+                let statsHtml = '';
+                if(item.atk) statsHtml += `<div><span>Physical Atk:</span> +${item.atk}</div>`; if(item.pow) statsHtml += `<div><span>Magic Power:</span> +${item.pow}</div>`; if(item.hp) statsHtml += `<div><span>HP:</span> +${item.hp}</div>`; if(item.mana) statsHtml += `<div><span>Mana:</span> +${item.mana}</div>`; if(item.pdef) statsHtml += `<div><span>Physical Def:</span> +${item.pdef}</div>`; if(item.mdef) statsHtml += `<div><span>Magic Def:</span> +${item.mdef}</div>`; if(item.ms) statsHtml += `<div><span>Movement Spd:</span> +${item.ms}</div>`; if(item.aspd) statsHtml += `<div><span>Atk Speed:</span> +${item.aspd}%</div>`; if(item.crit) statsHtml += `<div><span>Crit Chance:</span> +${item.crit}%</div>`; if(item.cdr) statsHtml += `<div><span>CDR:</span> +${item.cdr}%</div>`; if(item.lifesteal) statsHtml += `<div><span>Lifesteal:</span> +${item.lifesteal}%</div>`; if(item.spellvamp) statsHtml += `<div><span>Spell Vamp:</span> +${item.spellvamp}%</div>`; if(item.ppen) statsHtml += `<div><span>Physical PEN:</span> +${item.ppen}</div>`; if(item.ppenPerc) statsHtml += `<div><span>Physical PEN:</span> +${item.ppenPerc}%</div>`; if(item.mpen) statsHtml += `<div><span>Magic PEN:</span> +${item.mpen}</div>`; if(item.mpenPerc) statsHtml += `<div><span>Magic PEN:</span> +${item.mpenPerc}%</div>`;
+                let passivesHtml = '';
+                if(item.passives && item.passives.length > 0) { passivesHtml = `<div class="encyclopedia-passives">`; item.passives.forEach(p => { let splitPassive = p.split(' ('); if(splitPassive.length > 1) { passivesHtml += `<div style="margin-bottom: 4px;"><strong>${splitPassive[0]}</strong>: ${splitPassive[1].replace(')', '')}</div>`; } else { passivesHtml += `<div style="margin-bottom: 4px;"><strong>Unique:</strong> ${p}</div>`; } }); passivesHtml += `</div>`; }
+                const card = document.createElement('div'); card.className = 'encyclopedia-item'; card.style.backgroundImage = `url('${(index % 80) + 1}.jpg')`; card.style.backgroundSize = 'cover'; card.style.backgroundPosition = 'center'; card.innerHTML = `<h4>${item.name} <span class="tier-badge">Tier ${item.tier}</span></h4><div class="encyclopedia-stats">${statsHtml}</div>${passivesHtml}`; container.appendChild(card);
+            });
+        }
+
+        // --- NEW: SAVED BUILDS & COMPARE LOGIC ---
+        function saveCurrentBuild() {
+            if(!currentHero) return alert("Select a hero first!");
+            if(currentBuild.length === 0) return alert("Add items to save!");
+            let buildName = prompt("Enter a name for this build (e.g., 'Burst Build'):");
+            if(!buildName) return;
+            
+            const newBuild = {
+                id: Date.now(),
+                name: buildName,
+                hero: currentHero.name,
+                items: currentBuild.map(i => i.name)
+            };
+            
+            savedBuilds.push(newBuild);
+            localStorage.setItem('mlbb_saved_builds', JSON.stringify(savedBuilds));
+            alert("Build saved successfully!");
+        }
+
+        function showSavedBuilds() {
+            hideAllScreens();
+            document.getElementById('screen-saved-builds').style.display = 'block';
+            const container = document.getElementById('saved-builds-container');
+            container.innerHTML = '';
+
+            if (savedBuilds.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#ccc;">No builds saved yet.<br><br>Go to the Build Customizer and hit the Save button to store your creations here!</p>`;
+                return;
+            }
+
+            savedBuilds.forEach((build, index) => {
+                const card = document.createElement('div');
+                card.className = 'saved-build-card';
+                card.style.backgroundImage = `url('${(index % 80) + 1}.jpg')`;
+                
+                let itemsHtml = build.items.map((i, idx) => `<div class="pro-item-mini" style="background-image: url('${34 + idx}.jpg'); background-size: cover; background-position: center;">${i}</div>`).join('');
+                
+                card.innerHTML = `
+                    <div class="saved-build-header">
+                        <span style="color:#ffd700; font-size:1.2rem;">${build.name}</span>
+                        <span style="color:#4da6ff;">${build.hero}</span>
+                    </div>
+                    <div class="pro-items-row">${itemsHtml}</div>
+                    <div class="saved-actions">
+                        <button class="action-btn" onclick="loadSavedBuild(${build.id})">Load</button>
+                        <button class="action-btn compare" onclick="compareBuild(${build.id})">Vs Pro</button>
+                        <button class="action-btn delete" onclick="deleteSavedBuild(${build.id})">Delete</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function loadSavedBuild(id) {
+            const build = savedBuilds.find(b => b.id === id);
+            if(!build) return;
+            injectProBuild(build.hero, build.items);
+            alert("Build loaded into Customizer!");
+        }
+
+        function deleteSavedBuild(id) {
+            if(!confirm("Are you sure you want to delete this build?")) return;
+            savedBuilds = savedBuilds.filter(b => b.id !== id);
+            localStorage.setItem('mlbb_saved_builds', JSON.stringify(savedBuilds));
+            showSavedBuilds();
+        }
+
+        function compareBuild(id) {
+            const myBuild = savedBuilds.find(b => b.id === id);
+            if(!myBuild) return;
+
+            const baseHero = heroesData.find(h => h.name === myBuild.hero);
+            const myItems = myBuild.items.map(name => itemsData.find(i => i.name === name)).filter(i => i);
+            const myStats = calculateStats(myItems, baseHero);
+
+            // Scan live database for a pro who played this hero
+            let proBuildData = null;
+            let proName = "High-Tier Meta System";
+            
+            for(let match of liveDatabase) {
+                for(let player of match.draft) {
+                    if(player.hero === myBuild.hero) {
+                        proBuildData = player.items;
+                        proName = `${player.player} [${player.team}]`;
+                        break;
+                    }
+                }
+                if(proBuildData) break;
+            }
+
+            // Fallback if no pro used it recently: Auto-generate a generic comparison build
+            if(!proBuildData) {
+                const recommended = itemsData.filter(i => i.tier === 3).slice(0, 6);
+                proBuildData = recommended.map(i => i.name);
+            }
+
+            const proItems = proBuildData.map(name => itemsData.find(i => i.name === name)).filter(i => i);
+            const  proStats = calculateStats(proItems, baseHero);
+
+            hideAllScreens();
+            document.getElementById('screen-compare').style.display = 'block';
+            
+            // Build Comparison HTML
+            const container = document.getElementById('compare-container');
+            container.innerHTML = '';
+
+            container.appendChild(createCompareColumn("Your Build", myBuild.name, myItems, myStats, proStats, 14));
+            container.appendChild(createCompareColumn("Pro/Meta Build", proName, proItems, proStats, myStats, 15));
+        }
+
+        function createCompareColumn(title, subtitle, items, mainStats, otherStats, bgIndex) {
+            const col = document.createElement('div');
+            col.className = 'compare-col';
+            col.style.backgroundImage = `url('${bgIndex}.jpg')`;
+
+            let itemsHtml = items.map((i, idx) => `<div class="pro-item-mini" style="background-image: url('${34 + idx}.jpg'); background-size: cover; background-position: center;">${i.name}</div>`).join('');
+            
+            let statsHtml = ``;
+            const keys = [
+                {k: 'atk', label: 'Physical Atk'}, {k: 'pow', label: 'Magic Power'}, 
+                {k: 'hp', label: 'Max HP'}, {k: 'pdef', label: 'Physical Def'}, 
+                {k: 'mdef', label: 'Magic Def'}, {k: 'aspd', label: 'Atk Speed'}, 
+                {k: 'crit', label: 'Crit %'}, {k: 'cdr', label: 'CDR %'}, 
+                {k: 'lifesteal', label: 'Lifesteal %'}, {k: 'ppenPerc', label: 'Phys PEN %'}
+            ];
+
+            keys.forEach(obj => {
+                let myVal = mainStats[obj.k];
+                let otherVal = otherStats[obj.k];
+                if(myVal > 0 || otherVal > 0) {
+                    let diffClass = myVal > otherVal ? 'diff-pos' : (myVal < otherVal ? 'diff-neg' : 'diff-neu');
+                    let diffText = myVal > otherVal ? ` (+${myVal - otherVal})` : (myVal < otherVal ? ` (${myVal - otherVal})` : '');
+                    statsHtml += `<div style="display:flex; justify-content:space-between; margin:4px 0; font-size:0.8rem; background:rgba(0,0,0,0.5); padding:4px; border-radius:4px;">
+                        <span>${obj.label}</span>
+                        <span class="${diffClass}">${myVal}${diffText}</span>
+                    </div>`;
+                }
+            });
+
+            col.innerHTML = `
+                <h4 style="text-align:center; color:#f1c40f; margin:0 0 5px 0;">${title}</h4>
+                <p style="text-align:center; font-size:0.8rem; color:#ccc; margin-bottom:10px;">${subtitle}</p>
+                <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:10px;">${itemsHtml}</div>
+                <div>${statsHtml}</div>
+            `;
+            return col;
+        }
+
+        // --- PWA ENGINE REGISTRATION ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('PWA Ready!'))
+                    .catch(err => console.error('PWA Failed!', err));
+            });
+        }
+
+        // Start the engine
+        showArchive();
+    </script>
+</body>
+</html>

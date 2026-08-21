@@ -1,0 +1,17 @@
+{}{
+  "name": "MLBB Meta Guide",
+  "short_name": "Meta Guide",
+  "description": "Pro builds, live tournaments, and theory-crafting.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f131c",
+  "theme_color": "#0f131c",
+  "icons": [
+    {
+      "src": "1.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
