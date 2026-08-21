@@ -1,4 +1,4 @@
-const cacheName = 'mlbb-meta-v1';
+const cacheName = 'mlbb-meta-v2';
 
 self.addEventListener('install', event => {
     console.log('App Engine Installed');
