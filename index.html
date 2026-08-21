@@ -8,8 +8,8 @@
         <!-- PWA APP BLUEPRINT LINKS -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f131c">
-    <link rel="icon" type="image/jpeg" href="1.jpg">
-    <link rel="apple-touch-icon" href="1.jpg">
+    <link rel="icon" type="image/jpeg" href="background.jpg">
+    <link rel="apple-touch-icon" href="background.jpg">
 
 
     <style>
@@ -885,7 +885,7 @@
             }
 
             const proItems = proBuildData.map(name => itemsData.find(i => i.name === name)).filter(i => i);
-            const  proStats = calculateStats(proItems, baseHero);
+            const proStats = calculateStats(proItems, baseHero);
 
             hideAllScreens();
             document.getElementById('screen-compare').style.display = 'block';
